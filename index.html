@@ -255,8 +255,11 @@ window.supabaseClient.auth.onAuthStateChange(() => {
       </div>
   <div id="app-container" style="display: none;">
 
+    <div id="app-container" style="display: none;">
     <h1>Mom's Household Ledger 📑</h1>
     <p class="subtitle">Context-Aware Current Account Tracker & Notebook</p>
+    <!-- ... keep all of your existing ledger, notebook, and backup HTML here ... -->
+</div> <!-- closes #app-container -->
 
     <!-- Main Section Tabs -->
     <div class="filter-bar" style="margin-bottom: 25px; grid-template-columns: 1fr 1fr;">
@@ -389,7 +392,33 @@ supabaseClient.auth.getSession().then(({ data, error }) => {
     }
 });
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-  
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = 'https://kwznkfsxfehalefzgbxt.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_Cu6mwwaOfGixo51CzrCntw_qKruiou0';
+
+window.supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+async function syncAuthScreen() {
+    const authBox = document.getElementById('auth-container');
+    const appBox = document.getElementById('app-container');
+    const { data: { session } } = await window.supabaseClient.auth.getSession();
+
+    if (session) {
+        if (authBox) authBox.style.display = 'none';
+        if (appBox) appBox.style.display = 'block';
+    } else {
+        if (authBox) authBox.style.display = 'block';
+        if (appBox) appBox.style.display = 'none';
+    }
+}
+
+syncAuthScreen();
+window.supabaseClient.auth.onAuthStateChange(() => {
+    syncAuthScreen();
+});
+</script>
+
 <script>
   
     let transactions = JSON.parse(localStorage.getItem('household_ledger_v2')) || [];
