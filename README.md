@@ -1,5 +1,4 @@
-# household_ledger
-<!DOCTYPE html>
+!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -127,8 +126,6 @@
             display: flex;
             align-items: center;
             gap: 8px;
-            flex-wrap: wrap;
-            justify-content: flex-end;
         }
         .delete-btn {
             background: #fee2e2;
@@ -150,16 +147,6 @@
             font-weight: bold;
             cursor: pointer;
         }
-        .buy-btn {
-            background: var(--success);
-            color: white;
-            border: none;
-            border-radius: 4px;
-            padding: 6px 10px;
-            font-size: 12px;
-            font-weight: bold;
-            cursor: pointer;
-        }
 
         .note-item {
             background: var(--note-bg);
@@ -173,6 +160,71 @@
     </style>
 </head>
 <body>
+<div id="auth-screen" class="container">
+  
+    <h1>Financial Mirror</h1>
+    <p class="subtitle">Understand your money. Understand your decisions.</p>
+
+    <div id="register-section">
+        <h2>Create Account</h2>
+
+        <form id="register-form">
+            <div class="form-group">
+                <label for="register-name">Display Name</label>
+                <input type="text" id="register-name" required>
+            </div>
+
+            <div class="form-group">
+                <label for="register-email">Email</label>
+                <input type="email" id="register-email" required>
+            </div>
+
+            <div class="form-group">
+                <label for="register-password">Password</label>
+                <input type="password" id="register-password" minlength="8" required>
+            </div>
+
+            <button type="submit">Create Account</button>
+        </form>
+
+        <p>Already registered?
+            <button type="button" id="show-login">Sign In</button>
+        </p>
+    </div>
+
+    <div id="login-section" style="display:none;">
+        <h2>Welcome Back</h2>
+
+        <form id="login-form">
+            <div class="form-group">
+                <label for="login-email">Email</label>
+                <input type="email" id="login-email" required>
+            </div>
+
+            <div class="form-group">
+                <label for="login-password">Password</label>
+                <input type="password" id="login-password" required>
+            </div>
+
+            <button type="submit">Sign In</button>
+        </form>
+
+        <p>New here?
+            <button type="button" id="show-register">Create Account</button>
+        </p>
+    </div>
+
+    <p id="auth-message"></p>
+</>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const SUPABASE_URL = "https://kwznkfsxfehalefzgbxt.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_Cu6mwwaOfGixo51CzrCntw_qKruiou0";
+
+  // Attach to window so any <script> block below can access it
+  window.supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const supabaseClient = window.supabaseClient;
+</script>
 
 <div class="container">
     <h1>Mom's Household Ledger 📑</h1>
@@ -197,90 +249,7 @@
         <!-- Scorecard Cards -->
         <div class="grid">
             <div class="card" style="margin-bottom: 0;">
-                <h3 id="earnings-label">Total Earnings</h3>
-                <p id="total-earnings" class="surplus">E0.00</p>
-            </div>
-            <div class="card" style="margin-bottom: 0;">
-                <h3 id="spending-label">Total Spending</h3>
-                <p id="total-spending" class="deficit">E0.00</p>
-            </div>
-        </div>
-        
-        <div class="card">
-            <h3>Net Balance Pool</h3>
-            <p id="net-balance">E0.00</p>
-        </div>
-<!-- Monthly Analytics Insights Card -->
-<div class="card" style="background: #eff6ff; border: 1px solid #bfdbfe; text-align: left; padding: 20px;">
-    <h3 style="color: var(--primary); margin-bottom: 12px;">📊 This Month's Overview</h3>
-    <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px;">
-        <span>Income Spent:</span>
-        <strong id="analytics-pct-spent">0%</strong>
-    </div>
-    <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px;">
-        <span>Average Daily Spending:</span>
-        <strong id="analytics-avg-daily">E0.00</strong>
-    </div>
-    <div style="display: flex; justify-content: space-between; font-size: 14px;">
-        <span>Remaining Income:</span>
-        <strong id="analytics-remaining" class="surplus">E0.00</strong>
-    </div>
-</div>
-
-        <!-- Transaction Form -->
-        <form id="ledger-form">
-            <h3 style="margin-top:0; color:var(--primary);">Add Financial Entry</h3>
-            <div class="form-group">
-                <label for="description">Description (e.g., Bread, Gas, Salary)</label>
-                <input type="text" id="description" required placeholder="What was bought or earned?">
-            </div>
-            <div class="form-group">
-                <label for="type">Transaction Type</label>
-                <select id="type">
-                    <option value="expense">Expense (Money Outflow)</option>
-                    <option value="income">Income (Money Inflow)</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label for="amount">Amount (SZL / Emalangeni)</label>
-                <input type="number" id="amount" step="0.01" required placeholder="0.00">
-            </div>
-            <div class="form-group">
-                <label for="custom-date">Date</label>
-                <input type="date" id="custom-date" required>
-            </div>
-            <div class="form-group">
-                <label for="frequency">Budget Scope / Frequency</label>
-                <select id="frequency">
-                    <option value="daily">Daily / Regular (Counts in Daily, Weekly & Monthly)</option>
-                    <option value="monthly">Monthly Only (Salary, Rent — hides from Daily/Weekly)</option>
-                </select>
-            </div>
-            <button type="submit" class="btn btn-primary">Log Transaction</button>
-        </form>
-
-        <!-- Historic Ledger Log -->
-        <div class="log-list">
-            <h3 style="margin-top:0; color: #475569;" id="log-heading">Showing All Records</h3>
-            <div id="log-container"></div>
-        </div>
-    </div>
-
-    <!-- NOTEBOOK VIEW (Hidden by default) -->
-    <div id="notebook-view" style="display: none;">
-        <!-- Notebook Form -->
-        <form id="note-form">
-            <h3 style="margin-top:0; color: #ca8a04;">Add Note or Shopping List 📝</h3>
-            <div class="form-group">
-                <label for="note-content">Note or Shopping Items</label>
-                <textarea id="note-content" rows="2" required placeholder="e.g., 2kg Mealie Meal, Bread, Electricity..."></textarea>
-            </div>
-            <div class="form-group">
-                <label for="note-amount">Estimated Price in SZL (Optional — enables Auto-Deduct)</label>
-                <input type="number" id="note-amount" step="0.01" placeholder="0.00">
-            </div>
-            <div class="form-group">
-                <label for="note-date">Date for Note</label>
+                        <label for="note-date">Date for Note</label>
                 <input type="date" id="note-date" required>
             </div>
             <button type="submit" class="btn" style="background-color: #ca8a04;">Save Note to Diary</button>
@@ -290,8 +259,10 @@
         <div class="log-list">
             <h3 style="margin-top:0; color: #ca8a04;">Shopping Lists & Notes</h3>
             <div id="notes-container"></div>
-        </div>
+          
+    
     </div>
+  
 
     <!-- System Backup Action Deck -->
     <div class="grid" style="margin-top: 20px; margin-bottom: 20px;">
@@ -301,20 +272,42 @@
     </div>
 
 </div>
-
-<            
-        
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+let supabaseClient = null;
+if (window.supabase) {
+    supabaseClient = window.supabase.createClient(
+        'kwznkfsxfehalefzgbxt',
+        'sb_publishable_Cu6mwwaOfGixo51CzrCntw_qKruiou0'
+    );
+    console.log("Supabase client initialised!");
+}
+supabaseClient.auth.getSession().then(({ data, error }) => {
+    if (error) {
+        console.error("Supabase error:", error.message);
+    } else {
+        console.log("Supabase connection successful!");
+        console.log("Current session:", data.session);
+    }
+});
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  
+<script>
+  
     let transactions = JSON.parse(localStorage.getItem('household_ledger_v2')) || [];
     let notes = JSON.parse(localStorage.getItem('household_notes_v2')) || [];
     let currentFilter = 'all';
-
-    // Grab elements
+  let searchTerm = '';
+let editingTransactionId = null;
     const form = document.getElementById('ledger-form');
     const noteForm = document.getElementById('note-form');
     const logContainer = document.getElementById('log-container');
     const notesContainer = document.getElementById('notes-container');
-    
+    document.getElementById('transaction-search')
+    .addEventListener('input', function() {
+        searchTerm = this.value.trim().toLowerCase();
+        updateApp();
+    });
     const today = new Date();
     const localISODate = new Date(today.getTime() - (today.getTimezoneOffset() * 60000)).toISOString().split('T')[0];
     document.getElementById('custom-date').value = localISODate;
@@ -334,7 +327,6 @@
         }
     }
 
-    // Ledger Form Submit
     form.addEventListener('submit', (e) => {
         e.preventDefault();
         const newTx = {
@@ -351,40 +343,18 @@
         document.getElementById('custom-date').value = localISODate;
     });
 
-    // Note Form Submit
     noteForm.addEventListener('submit', (e) => {
         e.preventDefault();
-        const rawAmount = document.getElementById('note-amount').value;
         const newNote = {
             id: Date.now(),
             content: document.getElementById('note-content').value.trim(),
-            date: document.getElementById('note-date').value,
-            amount: rawAmount ? parseFloat(rawAmount) : null,
-            isLogged: false
+            date: document.getElementById('note-date').value
         };
         notes.push(newNote);
         saveAndRender();
         noteForm.reset();
         document.getElementById('note-date').value = localISODate;
     });
-
-    // Convert Note to Expense (Auto-Deduct)
-    function convertNoteToExpense(id) {
-        const note = notes.find(n => n.id === id);
-        if (!note || !note.amount || note.isLogged) return;
-
-        const newTx = {
-            id: Date.now(),
-            description: `Bought: ${note.content}`,
-            type: 'expense',
-            frequency: 'daily',
-            amount: note.amount,
-            date: localISODate
-        };
-        transactions.push(newTx);
-        note.isLogged = true;
-        saveAndRender();
-    }
 
     function deleteTransaction(id) {
         if (confirm('Delete this transaction?')) {
@@ -399,21 +369,42 @@
             saveAndRender();
         }
     }
+function buyNoteItem(id) {
+    const note = notes.find(n => n.id === id);
+    if (!note) return;
 
-    function editNote(id) {
+    const costInput = prompt(`Enter amount spent for "${note.content}":`, "0.00");
+    if (costInput === null) return;
+    const amount = parseFloat(costInput);
+
+    if (isNaN(amount) || amount <= 0) {
+        alert("Please enter a valid amount.");
+        return;
+    }
+
+    const newTx = {
+        id: Date.now(),
+        description: note.content,
+        type: 'expense',
+        frequency: 'one-time',
+        amount: amount,
+        date: localISODate
+    };
+
+    transactions.push(newTx);
+    notes = notes.filter(n => n.id !== id);
+    saveAndRender();
+}
+
+    function editNote(id) { 
         const note = notes.find(n => n.id === id);
         if (!note) return;
 
-        const updatedContent = prompt("Edit your note or shopping item:", note.content);
+        const updatedContent = prompt("Edit your note or shopping list:", note.content);
         if (updatedContent !== null && updatedContent.trim() !== "") {
             note.content = updatedContent.trim();
-            
-            const currentPrice = note.amount ? note.amount.toString() : "";
-            const updatedPrice = prompt("Edit estimated price in SZL (leave blank for none):", currentPrice);
-            if (updatedPrice !== null) {
-                note.amount = updatedPrice.trim() !== "" ? parseFloat(updatedPrice) : null;
-            }
             saveAndRender();
+          
         }
     }
 
@@ -438,266 +429,68 @@
         notesContainer.innerHTML = '';
 
         const now = new Date();
-              // Calculate current month's analytics
-        let monthIncome = 0;
-        let monthSpending = 0;
-        let daysInMonthCount = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
-        
-        transactions.forEach((tx) => {
-            const txDate = new Date(tx.date + 'T00:00:00');
-            if (txDate.getMonth() === now.getMonth() && txDate.getFullYear() === now.getFullYear()) {
-                if (tx.type === 'income') monthIncome += tx.amount;
-                else monthSpending += tx.amount;
-            }
-        });
-
-        const pctSpent = monthIncome > 0 ? Math.min(100, Math.round((monthSpending / monthIncome) * 100)) : 0;
-        const avgDaily = monthSpending / daysInMonthCount;
-        const remaining = monthIncome - monthSpending;
-
-        document.getElementById('analytics-pct-spent').textContent = `${pctSpent}%`;
-        document.getElementById('analytics-avg-daily').textContent = `E${avgDaily.toFixed(2)}`;
-        const remEl = document.getElementById('analytics-remaining');
-        remEl.textContent = `${remaining < 0 ? '-' : ''}E${Math.abs(remaining).toFixed(2)}`;
-        remEl.className = remaining >= 0 ? 'surplus' : 'deficit';
-
         const contextMap = { 'all': 'Total', 'daily': 'Daily', 'weekly': 'Weekly', 'monthly': 'Monthly' };
         document.getElementById('earnings-label').innerText = `${contextMap[currentFilter]} Earnings`;
         document.getElementById('spending-label').innerText = `${contextMap[currentFilter]} Spending`;
         document.getElementById('log-heading').innerText = `Showing ${contextMap[currentFilter]} Records`;
+function editTransaction(id) {
+    const tx = transactions.find(item => item.id === id);
+    if (!tx) return;
 
-        // Render Notes
-        notes.sort((a, b) => new Date(b.date + 'T00:00:00') - new Date(a.date + 'T00:00:00'));
-        notes.forEach((note) => {
-            const noteDate = new Date(note.date + 'T00:00:00');
-            const noteItem = document.createElement('div');
-            noteItem.className = 'note-item';
+    editingTransactionId = id;
 
-            const detailsDiv = document.createElement('div');
-            detailsDiv.className = 'item-details';
+    document.getElementById('description').value = tx.description;
+    document.getElementById('type').value = tx.type;
+    document.getElementById('amount').value = tx.amount;
+    document.getElementById('custom-date').value = tx.date;
+    document.getElementById('frequency').value = tx.frequency || 'daily';
 
-            const textSpan = document.createElement('div');
-            textSpan.className = 'note-text';
-            textSpan.textContent = note.content;
-            if (note.isLogged) {
-                textSpan.style.textDecoration = 'line-through';
-                textSpan.style.color = '#64748b';
+    document.querySelector('#ledger-form button[type="submit"]').textContent = 'Update Transaction';
+
+    document.getElementById('ledger-form').scrollIntoView({
+        behavior: 'smooth',
+        block: 'center'
+    });
+}
             }
-
-            const dateSpan = document.createElement('span');
-            dateSpan.className = 'item-date';
-            dateSpan.textContent = `📅 ${noteDate.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}`;
-
-            detailsDiv.appendChild(textSpan);
-            detailsDiv.appendChild(dateSpan);
-
-            const actionsDiv = document.createElement('div');
-            actionsDiv.className = 'item-actions';
-
-            if (note.amount && !note.isLogged) {
-                const logBtn = document.createElement('button');
-                logBtn.className = 'buy-btn';
-                logBtn.textContent = `✅ Buy & Log E${note.amount.toFixed(2)}`;
-                logBtn.onclick = () => convertNoteToExpense(note.id);
-                actionsDiv.appendChild(logBtn);
-            } else if (note.isLogged) {
-                const statusSpan = document.createElement('span');
-                statusSpan.style.fontSize = '12px';
-                statusSpan.style.fontWeight = 'bold';
-                statusSpan.style.color = '#16a34a';
-                statusSpan.textContent = '✔️ Deducted';
-actionsDiv.appendChild(statusSpan);
-            }
-
-            const editBtn = document.createElement('button');
-            editBtn.className = 'edit-btn';
-            editBtn.textContent = '✏️ Edit';
-            editBtn.onclick = () => editNote(note.id);
-        // Calculate current month's analytics (with elapsed days & uncapped percentage)
-        const now = new Date();
-        let monthIncome = 0;
-        let monthSpending = 0;
-        
-        transactions.forEach((tx) => {
-            const txDate = new Date(tx.date + 'T00:00:00');
-            if (txDate.getMonth() === now.getMonth() && txDate.getFullYear() === now.getFullYear()) {
-                if (tx.type === 'income') monthIncome += tx.amount;
-                else monthSpending += tx.amount;
-            }
-        });
-
-        // 1. Uncapped percentage (allows values > 100% when overspending)
-        const pctSpent = monthIncome > 0 ? Math.round((monthSpending / monthIncome) * 100) : 0;
-
-        // 2. Use elapsed days so far this month (at least 1 day to avoid division by zero)
-        const elapsedDays = Math.max(1, now.getDate());
-        const avgDaily = monthSpending / elapsedDays;
-
-        const remaining = monthIncome - monthSpending;
-
-        // Update UI
-        document.getElementById('analytics-pct-spent').textContent = `${pctSpent}%`;
-        document.getElementById('analytics-avg-daily').textContent = `E${avgDaily.toFixed(2)}`;
-        const remEl = document.getElementById('analytics-remaining');
-        remEl.textContent = `${remaining < 0 ? '-' : ''}E${Math.abs(remaining).toFixed(2)}`;
-        remEl.className = remaining >= 0 ? 'surplus' : 'deficit';
-file:///data/user/0/com.foxdebug.acodefree/files/public/mommy.html
-            const delBtn = document.createElement('button');
-            delBtn.className = 'delete-btn';
-            delBtn.textContent = '✕';
-            delBtn.onclick = () => deleteNote(note.id);
-
-            actionsDiv.appendChild(editBtn);
-            actionsDiv.appendChild(delBtn);
-
-            noteItem.appendChild(detailsDiv);
-            noteItem.appendChild(actionsDiv);
-            notesContainer.appendChild(noteItem);
-        });
-
-        if (notesContainer.innerHTML === '') {
-            notesContainer.innerHTML = '<p style="color: #94a3b8; font-size: 14px; text-align: center; margin: 10px 0;">No notes saved yet.</p>';
         }
+    });
 
-        // Render Transactions
-        transactions.sort((a, b) => new Date(b.date + 'T00:00:00') - new Date(a.date + 'T00:00:00'));
-        transactions.forEach((tx) => {
-            const txDate = new Date(tx.date + 'T00:00:00');
-            const txFreq = tx.frequency || 'daily';
-            let include = false;
-
-            if (currentFilter === 'all') {
-                include = true;
-            } else if (currentFilter === 'daily') {
-                include = (txFreq === 'daily') && (txDate.toDateString() === now.toDateString());
-            } else if (currentFilter === 'weekly') {
-                const oneWeekAgo = new Date();
-                oneWeekAgo.setDate(now.getDate() - 7);
-                oneWeekAgo.setHours(0, 0, 0, 0);
-                include = (txFreq === 'daily') && (txDate >= oneWeekAgo);
-            } else if (currentFilter === 'monthly') {
-                include = txDate.getMonth() === now.getMonth() && txDate.getFullYear() === now.getFullYear();
-            }
-
-            if (include) {
-                if (tx.type === 'income') totalEarnings += tx.amount;
-                else totalSpending += tx.amount;
-
-                const item = document.createElement('div');
-                item.className = 'log-item';
-
-                const detailsDiv = document.createElement('div');
-                detailsDiv.className = 'item-details';
-
-                const nameSpan = document.createElement('span');
-                nameSpan.className = 'item-name';
-                nameSpan.textContent = tx.description;
-
-                const dateSpan = document.createElement('span');
-                dateSpan.className = 'item-date';
-                dateSpan.textContent = `📅 ${txDate.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}`;
-
-                detailsDiv.appendChild(nameSpan);
-                detailsDiv.appendChild(dateSpan);
-
-                const actionsDiv = document.createElement('div');
-                actionsDiv.className = 'item-actions';
-
-                const amountSpan = document.createElement('span');
-                amountSpan.className = tx.type === 'income' ? 'surplus' : 'deficit';
-                amountSpan.style.fontWeight = 'bold';
-                const prefix = tx.type === 'income' ? '+' : '-';
-                amountSpan.textContent = `${prefix}E${tx.amount.toFixed(2)}`;
-
-                const delBtn = document.createElement('button');
-                delBtn.className = 'delete-btn';
-                delBtn.textContent = '✕';
-                delBtn.onclick = () => deleteTransaction(tx.id);
-
-                actionsDiv.appendChild(amountSpan);
-                actionsDiv.appendChild(delBtn);
-item.appendChild(detailsDiv);
-                item.appendChild(actionsDiv);
-                logContainer.appendChild(item);
-            }
-        });
-
-        document.getElementById('total-earnings').textContent = `E${totalEarnings.toFixed(2)}`;
-        document.getElementById('total-spending').textContent = `E${totalSpending.toFixed(2)}`;
-        
-        const net = totalEarnings - totalSpending;
-        const netEl = document.getElementById('net-balance');
-        netEl.textContent = `${net < 0 ? '-' : ''}E${Math.abs(net).toFixed(2)}`;
-        netEl.className = net >= 0 ? 'surplus' : 'deficit';
+    if (error) {
+        authMessage.textContent = error.message;
+        return;
     }
 
-    function exportData() {
-        const fullBackup = { transactions, notes };
-        const dataStr = JSON.stringify(fullBackup, null, 2);
-        const blob = new Blob([dataStr], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `ledger-and-notes-backup-${localISODate}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
+    authMessage.textContent = data.session
+        ? 'Account created. Please sign in.'
+        : 'Account created! Check your email to confirm your account.';
+});
+
+document.getElementById('login-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const email = document.getElementById('login-email').value.trim();
+    const password = document.getElementById('login-password').value;
+
+    authMessage.textContent = 'Signing in...';
+
+    const { error } = await supabaseClient.auth.signInWithPassword({
+        email,
+        password
+    });
+
+    if (error) {
+        authMessage.textContent = error.message;
+        return;
     }
 
-    function importData(input) {
-        const file = input.files[0];
-        if (!file) return;
-
-        const reader = new FileReader();
-        reader.onload = (e) => {
-            try {
-                const imported = JSON.parse(e.target.result);
-                if (Array.isArray(imported)) {
-                    transactions = imported.map((item, idx) => ({ ...item, id: item.id || Date.now() + idx }));
-                } else if (imported && typeof imported === 'object') {
-                    transactions = (imported.transactions || []).map((item, idx) => ({ ...item, id: item.id || Date.now() + idx }));
-                    notes = (imported.notes || []).map((item, idx) => ({ ...item, id: item.id || Date.now() + idx }));
-                }
-                saveAndRender();
-                alert('Backup restored successfully!');
-            } catch (err) {
-                alert('Error reading backup file.');
-            }
-            input.value = '';
-        };
-        reader.readAsText(file);
-    }
-        // Calculate current month's specific analytics
-        let monthIncome = 0;
-        let monthSpending = 0;
-        let daysInMonthCount = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
-        
-        transactions.forEach((tx) => {
-            const txDate = new Date(tx.date + 'T00:00:00');
-            if (txDate.getMonth() === now.getMonth() && txDate.getFullYear() === now.getFullYear()) {
-                if (tx.type === 'income') monthIncome += tx.amount;
-                else monthSpending += tx.amount;
-            }
-        });
-
-        // Compute metrics
-        const pctSpent = monthIncome > 0 ? Math.min(100, Math.round((monthSpending / monthIncome) * 100)) : 0;
-        const avgDaily = monthSpending / daysInMonthCount;
-        const remaining = monthIncome - monthSpending;
-
-        // Update the UI elements safely
-        document.getElementById('analytics-pct-spent').textContent = `${pctSpent}%`;
-        document.getElementById('analytics-avg-daily').textContent = `E${avgDaily.toFixed(2)}`;
-        const remEl = document.getElementById('analytics-remaining');
-        remEl.textContent = `${remaining < 0 ? '-' : ''}E${Math.abs(remaining).toFixed(2)}`;
-        remEl.className = remaining >= 0 ? 'surplus' : 'deficit';
-
-    updateApp();
+    authMessage.textContent =
+        'Signed in successfully! Your private dashboard is being prepared.';
+});
+updateApp();
   
-</script>
 
-                        
-</script>
-
+</script> 
 
 </body>
 </html>
