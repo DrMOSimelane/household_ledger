@@ -1,3 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mom's Dynamic Current Account Diary</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --success: #16a34a;
+            --danger: #dc2626;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --note-bg: #fef9c3;
+        }
+        body {
+          font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        h1 { text-align: center; color: var(--primary); margin-bottom: 5px; }
+        p.subtitle { text-align: center; color: #64748b; margin-top: 0; margin-bottom: 25px; }
+        
+        /* Timeframe Filter Buttons */
+        .filter-bar {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+        .filter-btn {
+            padding: 10px;
+            background: #e2e8f0;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            color: #475569;
+            transition: all 0.2s;
+        }
+        .filter-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .card {
+            background: var(--card);
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .card h3 { margin: 0 0 10px 0; font-size: 14px; text-transform: uppercase; color: #64748b; }
+        .card p { margin: 0; font-size: 24px; font-weight: bold; }
+        .surplus { color: var(--success); }
+        .deficit { color: var(--danger); }
+        
+        form {
+            background: var(--card);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label { display: block; margin-bottom: 5px; font-weight: 500; }
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 16px;
+            font-family: inherit;
+        }
+        .btn {
+            width: 100%;
+            padding: 12px;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .btn-primary { background: var(--primary); }
+        .btn-primary:hover { background: #1d4ed8; }
+        
+        .log-list {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 15px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+        .log-item, .note-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .log-item:last-child, .note-item:last-child { border-bottom: none; }
+        .item-details { display: flex; flex-direction: column; }
+        .item-date { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+        .item-name { font-weight: 500; }
+        
+        .item-actions {
+          display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .delete-btn {
+            background: #fee2e2;
+            color: var(--danger);
+            border: none;
+            border-radius: 4px;
+            padding: 6px 10px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .edit-btn {
+            background: #e0f2fe;
+            color: #0284c7;
+            border: none;
+            border-radius: 4px;
+            padding: 6px 10px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .note-item {
+            background: var(--note-bg);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid #eab308;
+            border-bottom: none;
+        }
+        .note-text { white-space: pre-wrap; word-break: break-word; font-size: 14px; font-weight: 500; }
+    </style>
+</head>
+<body>
+<div id="auth-screen" class="container">
+  
+    <h1>Financial Mirror</h1>
+    <p class="subtitle">Understand your money. Understand your decisions.</p>
+
+    <div id="register-section">
+        <h2>Create Account</h2>
+
+        <form id="register-form">
+            <div class="form-group">
+                <label for="register-name">Display Name</label>
+                <input type="text" id="register-name" required>
+            </div>
+
+            <div class="form-group">
+                <label for="register-email">Email</label>
+                <input type="email" id="register-email" required>
+            </div>
+
+            <div class="form-group">
+                <label for="register-password">Password</label>
+                <input type="password" id="register-password" minlength="8" required>
+            </div>
+
+            <button type="submit">Create Account</button>
+        </form>
+
+        <p>Already registered?
+            <button type="button" id="show-login">Sign In</button>
+        </p>
+    </div>
+
+    <div id="login-section" style="display:none;">
+        <h2>Welcome Back</h2>
+
+        <form id="login-form">
+            <div class="form-group">
+                <label for="login-email">Email</label>
+                <input type="email" id="login-email" required>
+            </div>
+
+            <div class="form-group">
+                <label for="login-password">Password</label>
+                <input type="password" id="login-password" required>
+            </div>
+
+            <button type="submit">Sign In</button>
+        </form>
+
+        <p>New here?
+            <button type="button" id="show-register">Create Account</button>
+        </p>
+    </div>
+
+    <p id="auth-message"></p>
+</>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
   const SUPABASE_URL = "https://kwznkfsxfehalefzgbxt.supabase.co";
   const SUPABASE_ANON_KEY = "sb_publishable_Cu6mwwaOfGixo51CzrCntw_qKruiou0";
 
@@ -5,7 +225,6 @@
   window.supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   const supabaseClient = window.supabaseClient;
 </script>
-
 <div class="container">
     <h1>Mom's Household Ledger 📑</h1>
     <p class="subtitle">Context-Aware Current Account Tracker & Notebook</p>
@@ -73,7 +292,7 @@
                 </select>
             </div>
             <button type="submit" class="btn btn-primary">Log Transaction</button>
-        </form>
+            </form>
 <div class="form-group">
     <label for="transaction-search">🔍 Search Transaction History</label>
     <input
@@ -173,7 +392,7 @@ let editingTransactionId = null;
             document.getElementById('notebook-view').style.display = 'none';
         } else {
             document.getElementById('ledger-view').style.display = 'none';
-document.getElementById('notebook-view').style.display = 'block';
+            document.getElementById('notebook-view').style.display = 'block';
         }
     }
 
@@ -212,8 +431,7 @@ document.getElementById('notebook-view').style.display = 'block';
             saveAndRender();
         }
     }
-
-    function deleteNote(id) {
+function deleteNote(id) {
         if (confirm('Delete this note?')) {
             notes = notes.filter(note => note.id !== id);
             saveAndRender();
@@ -309,7 +527,7 @@ function editTransaction(id) {
             const noteItem = document.createElement('div');
             noteItem.className = 'note-item';
 
-const detailsDiv = document.createElement('div');
+            const detailsDiv = document.createElement('div');
             detailsDiv.className = 'item-details';
 
             const textSpan = document.createElement('div');
@@ -337,7 +555,7 @@ buyBtn.onclick = () => buyNoteItem(note.id);
             editBtn.onclick = () => editNote(note.id);
 
             const delBtn = document.createElement('button');
-            delBtn.className = 'delete-btn';
+  delBtn.className = 'delete-btn';
             delBtn.textContent = '✕';
             delBtn.onclick = () => deleteNote(note.id);
 
@@ -400,6 +618,107 @@ if (include && matchesSearch) {
 
                 const actionsDiv = document.createElement('div');
                 actionsDiv.className = 'item-actions';
+
+                const amountSpan = document.createElement('span');
+                amountSpan.className = tx.type === 'income' ? 'surplus' : 'deficit';
+                amountSpan.style.fontWeight = 'bold';
+                const prefix = tx.type === 'income' ? '+' : '-';
+                amountSpan.textContent = `${prefix}E${tx.amount.toFixed(2)}`;
+
+                const editBtn = document.createElement('button');
+editBtn.type = 'button';
+editBtn.className = 'edit-btn';
+editBtn.textContent = '✏️ Edit';
+editBtn.onclick = () => editTransaction(tx.id);
+
+const delBtn = document.createElement('button');
+delBtn.type = 'button';
+delBtn.className = 'delete-btn';
+delBtn.textContent = '✕';
+delBtn.onclick = () => deleteTransaction(tx.id);
+
+actionsDiv.appendChild(amountSpan);
+actionsDiv.appendChild(editBtn);
+actionsDiv.appendChild(delBtn);
+
+                item.appendChild(detailsDiv);
+                item.appendChild(actionsDiv);
+                logContainer.appendChild(item);
+            }
+        });
+
+        document.getElementById('total-earnings').textContent = `E${totalEarnings.toFixed(2)}`;
+        document.getElementById('total-spending').textContent = `E${totalSpending.toFixed(2)}`;
+        
+        const net = totalEarnings - totalSpending;
+        const netEl = document.getElementById('net-balance');
+        netEl.textContent = `${net < 0 ? '-' : ''}E${Math.abs(net).toFixed(2)}`;
+        netEl.className = net >= 0 ? 'surplus' : 'deficit';
+    }
+
+    function exportData() {
+        const fullBackup = { transactions, notes };
+        const dataStr = JSON.stringify(fullBackup, null, 2);
+        const blob = new Blob([dataStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `ledger-and-notes-backup-${localISODate}.json`;
+        a.click();
+            URL.revokeObjectURL(url);
+}
+
+function importData(input) {
+    const file = input.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        try {
+            const imported = JSON.parse(e.target.result);
+            if (Array.isArray(imported)) {
+                transactions = imported.map((item, idx) => ({ ...item, id: item.id || Date.now() + idx }));
+            } else if (imported && typeof imported === 'object') {
+                transactions = (imported.transactions || []).map((item, idx) => ({ ...item, id: item.id || Date.now() + idx }));
+                notes = (imported.notes || []).map((item, idx) => ({ ...item, id: item.id || Date.now() + idx }));
+            }
+            saveAndRender();
+            alert('Backup restored successfully!');
+        } catch (err) {
+            alert('Error reading backup file.');
+        }
+        input.value = '';
+    };
+    reader.readAsText(file);
+}
+// AUTHENTICATION
+
+const authScreen = document.getElementById('auth-screen');
+const appContainer = document.getElementById('app-container');
+const authMessage = document.getElementById('auth-message');
+
+document.getElementById('show-login').onclick = () => {
+    document.getElementById('register-section').style.display = 'none';
+    document.getElementById('login-section').style.display = 'block';
+    authMessage.textContent = '';
+};
+
+document.getElementById('show-register').onclick = () => {
+    document.getElementById('login-section').style.display = 'none';
+    document.getElementById('register-section').style.display = 'block';
+    authMessage.textContent = '';
+};
+
+document.getElementById('register-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+document.getElementById('register-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const name = document.getElementById('register-name').value.trim();
+    const email = document.getElementById('register-email').value.trim();
+    const password = document.getElementById('register-password').value;
+
+    authMessage.textContent = 'Creating your account...';
 
     try {
         const { data, error } = await supabaseClient.auth.signUp({
@@ -467,7 +786,7 @@ document.getElementById('login-form').addEventListener('submit', async (e) => {
 
     authMessage.textContent =
         'Signed in successfully! Your private dashboard is being prepared.';
-});
+  });
 updateApp();
   
 
@@ -475,3 +794,5 @@ updateApp();
 
 </body>
 </html>
+  
+  
