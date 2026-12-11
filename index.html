@@ -797,25 +797,43 @@ document.getElementById('register-form').addEventListener('submit', async (e) =>
 
 document.getElementById('login-form').addEventListener('submit', async (e) => {
     e.preventDefault();
+document.getElementById('login-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
 
     const email = document.getElementById('login-email').value.trim();
     const password = document.getElementById('login-password').value;
 
     authMessage.textContent = 'Signing in...';
 
-    const { error } = await supabaseClient.auth.signInWithPassword({
-        email,
-        password
-    });
+    try {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({
+            email,
+            password
+        });
 
-    if (error) {
-        authMessage.textContent = error.message;
-        return;
+        if (error) {
+            authMessage.textContent = error.message;
+            return;
+        }
+
+        // Hide authentication screen
+        authScreen.style.display = 'none';
+
+        // Reveal dashboard
+        appContainer.classList.remove('auth-hidden');
+        appContainer.style.display = 'block';
+
+        authMessage.textContent = '';
+
+        // Refresh dashboard
+        updateApp();
+
+    } catch (error) {
+        console.error('Login error:', error);
+        authMessage.textContent = 'Login failed: ' + error.message;
     }
-
-    authMessage.textContent =
-        'Signed in successfully! Your private dashboard is being prepared.';
-  });
+});
+    
 updateApp();
   
 
