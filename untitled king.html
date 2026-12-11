@@ -1,165 +1,10 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mom's Dynamic Current Account Diary</title>
-    <style>
-        :root {
-            --primary: #2563eb;
-            --success: #16a34a;
-            --danger: #dc2626;
-            --bg: #f8fafc;
-            --card: #ffffff;
-            --text: #1e293b;
-            --note-bg: #fef9c3;
-        }
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background-color: var(--bg);
-            color: var(--text);
-            margin: 0;
-            padding: 20px;
-        }
-        .container {
-            max-width: 600px;
-            margin: 0 auto;
-        }
-        h1 { text-align: center; color: var(--primary); margin-bottom: 5px; }
-        p.subtitle { text-align: center; color: #64748b; margin-top: 0; margin-bottom: 25px; }
-        
-        /* Timeframe Filter Buttons */
-        .filter-bar {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 8px;
-            margin-bottom: 20px;
-        }
-        .filter-btn {
-            padding: 10px;
-            background: #e2e8f0;
-            border: none;
-            border-radius: 6px;
-            font-size: 14px;
-            font-weight: 600;
-            cursor: pointer;
-            color: #475569;
-            transition: all 0.2s;
-        }
-        .filter-btn.active {
-            background: var(--primary);
-            color: white;
-        }
+  const SUPABASE_URL = "https://kwznkfsxfehalefzgbxt.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_Cu6mwwaOfGixo51CzrCntw_qKruiou0";
 
-        .grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px;
-            margin-bottom: 20px;
-        }
-        .card {
-            background: var(--card);
-            padding: 15px;
-            border-radius: 12px;
-            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
-            text-align: center;
-            margin-bottom: 20px;
-        }
-        .card h3 { margin: 0 0 10px 0; font-size: 14px; text-transform: uppercase; color: #64748b; }
-        .card p { margin: 0; font-size: 24px; font-weight: bold; }
-        .surplus { color: var(--success); }
-        .deficit { color: var(--danger); }
-        
-        form {
-            background: var(--card);
-            padding: 20px;
-            border-radius: 12px;
-            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
-            margin-bottom: 20px;
-        }
-        .form-group {
-            margin-bottom: 15px;
-        }
-        label { display: block; margin-bottom: 5px; font-weight: 500; }
-        input, select, textarea {
-            width: 100%;
-            padding: 10px;
-            border: 1px solid #cbd5e1;
-            border-radius: 6px;
-            box-sizing: border-box;
-            font-size: 16px;
-            font-family: inherit;
-        }
-        .btn {
-            width: 100%;
-            padding: 12px;
-            color: white;
-            border: none;
-            border-radius: 6px;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-        .btn-primary { background: var(--primary); }
-        .btn-primary:hover { background: #1d4ed8; }
-        
-        .log-list {
-            background: var(--card);
-            border-radius: 12px;
-            padding: 15px;
-            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
-            margin-bottom: 20px;
-        }
-        .log-item, .note-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 12px 0;
-            border-bottom: 1px solid #e2e8f0;
-        }
-        .log-item:last-child, .note-item:last-child { border-bottom: none; }
-        .item-details { display: flex; flex-direction: column; }
-        .item-date { font-size: 12px; color: #94a3b8; margin-top: 2px; }
-        .item-name { font-weight: 500; }
-        
-        .item-actions {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .delete-btn {
-            background: #fee2e2;
-            color: var(--danger);
-            border: none;
-            border-radius: 4px;
-            padding: 6px 10px;
-            font-size: 12px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-        .edit-btn {
-            background: #e0f2fe;
-            color: #0284c7;
-            border: none;
-            border-radius: 4px;
-            padding: 6px 10px;
-            font-size: 12px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        .note-item {
-            background: var(--note-bg);
-            padding: 12px;
-            border-radius: 8px;
-            margin-bottom: 10px;
-            border-left: 4px solid #eab308;
-            border-bottom: none;
-        }
-        .note-text { white-space: pre-wrap; word-break: break-word; font-size: 14px; font-weight: 500; }
-    </style>
-</head>
-<body>
+  // Attach to window so any <script> block below can access it
+  window.supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const supabaseClient = window.supabaseClient;
+</script>
 
 <div class="container">
     <h1>Mom's Household Ledger 📑</h1>
@@ -229,7 +74,14 @@
             </div>
             <button type="submit" class="btn btn-primary">Log Transaction</button>
         </form>
-
+<div class="form-group">
+    <label for="transaction-search">🔍 Search Transaction History</label>
+    <input
+        type="search"
+        id="transaction-search"
+        placeholder="Search by description..."
+        autocomplete="off">
+</div>
         <!-- Historic Ledger Log -->
         <div class="log-list">
             <h3 style="margin-top:0; color: #475569;" id="log-heading">Showing All Records</h3>
@@ -270,17 +122,42 @@
     </div>
 
 </div>
-
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+let supabaseClient = null;
+if (window.supabase) {
+    supabaseClient = window.supabase.createClient(
+        'kwznkfsxfehalefzgbxt',
+        'sb_publishable_Cu6mwwaOfGixo51CzrCntw_qKruiou0'
+    );
+    console.log("Supabase client initialised!");
+}
+supabaseClient.auth.getSession().then(({ data, error }) => {
+    if (error) {
+        console.error("Supabase error:", error.message);
+    } else {
+        console.log("Supabase connection successful!");
+        console.log("Current session:", data.session);
+    }
+});
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  
+<script>
+  
     let transactions = JSON.parse(localStorage.getItem('household_ledger_v2')) || [];
     let notes = JSON.parse(localStorage.getItem('household_notes_v2')) || [];
     let currentFilter = 'all';
-
+  let searchTerm = '';
+let editingTransactionId = null;
     const form = document.getElementById('ledger-form');
     const noteForm = document.getElementById('note-form');
     const logContainer = document.getElementById('log-container');
     const notesContainer = document.getElementById('notes-container');
-    
+    document.getElementById('transaction-search')
+    .addEventListener('input', function() {
+        searchTerm = this.value.trim().toLowerCase();
+        updateApp();
+    });
     const today = new Date();
     const localISODate = new Date(today.getTime() - (today.getTimezoneOffset() * 60000)).toISOString().split('T')[0];
     document.getElementById('custom-date').value = localISODate;
@@ -296,7 +173,7 @@
             document.getElementById('notebook-view').style.display = 'none';
         } else {
             document.getElementById('ledger-view').style.display = 'none';
-            document.getElementById('notebook-view').style.display = 'block';
+document.getElementById('notebook-view').style.display = 'block';
         }
     }
 
@@ -406,7 +283,25 @@ function buyNoteItem(id) {
         document.getElementById('earnings-label').innerText = `${contextMap[currentFilter]} Earnings`;
         document.getElementById('spending-label').innerText = `${contextMap[currentFilter]} Spending`;
         document.getElementById('log-heading').innerText = `Showing ${contextMap[currentFilter]} Records`;
+function editTransaction(id) {
+    const tx = transactions.find(item => item.id === id);
+    if (!tx) return;
 
+    editingTransactionId = id;
+
+    document.getElementById('description').value = tx.description;
+    document.getElementById('type').value = tx.type;
+    document.getElementById('amount').value = tx.amount;
+    document.getElementById('custom-date').value = tx.date;
+    document.getElementById('frequency').value = tx.frequency || 'daily';
+
+    document.querySelector('#ledger-form button[type="submit"]').textContent = 'Update Transaction';
+
+    document.getElementById('ledger-form').scrollIntoView({
+        behavior: 'smooth',
+        block: 'center'
+    });
+}
         // Render Notes
         notes.sort((a, b) => new Date(b.date + 'T00:00:00') - new Date(a.date + 'T00:00:00'));
         notes.forEach((note) => {
@@ -414,7 +309,7 @@ function buyNoteItem(id) {
             const noteItem = document.createElement('div');
             noteItem.className = 'note-item';
 
-            const detailsDiv = document.createElement('div');
+const detailsDiv = document.createElement('div');
             detailsDiv.className = 'item-details';
 
             const textSpan = document.createElement('div');
@@ -458,54 +353,6 @@ actionsDiv.appendChild(buyBtn);
         if (notesContainer.innerHTML === '') {
             notesContainer.innerHTML = '<p style="color: #94a3b8; font-size: 14px; text-align: center; margin: 10px 0;">No notes saved yet.</p>';
         }
-      function buyShopItem(id) {
-    const item = shoppingList.find(i => i.id === id);
-    if (!item) return;
-
-    // Ask for the price/amount since shopping notes might just say "Bread"
-    const costInput = prompt(`Enter amount spent for "${item.text}":`, "0.00");
-    if (costInput === null) return; // Cancelled
-    const amount = parseFloat(costInput);
-
-    if (isNaN(amount) || amount <= 0) {
-        alert("Please enter a valid amount.");
-        return;
-    }
-
-    // 1. Add to transactions array
-    const newTransaction = {
-        id: 'tx_' + Date.now(),
-        description: item.text,
-        type: 'expense',
-        amount: amount,
-        date: new Date().toISOString().split('T')[0] // Today's date
-    };
-    transactions.push(newTransaction);
-
-    // 2. Remove from shopping list (or mark bought)
-    shoppingList = shoppingList.filter(i => i.id !== id);
-
-    // 3. Save and refresh UI
-    saveData();
-    renderTransactions();
-    renderShoppingList();
-    updateApp();
-
-    alert(`Successfully bought "${item.text}" and logged E${amount.toFixed(2)} to transactions!`);
-}
-shopItemEl.innerHTML = `
-    <div style="display: flex; justify-content: space-between; align-items: center;">
-        <div>
-            <strong>${item.text}</strong>
-            <br><small style="color: #666;">📅 ${item.date}</small>
-        </div>
-        <div>
-            <button onclick="buyShopItem('${item.id}')" style="background: #16a34a; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; margin-right: 5px;">🛒 Buy</button>
-            <button onclick="editShopItem('${item.id}')" style="background: #e2e8f0; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer;">Edit</button>
-            <button onclick="deleteShopItem('${item.id}')" style="background: #dc2626; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; margin-left: 5px;">×</button>
-        </div>
-    </div>
-`;
 
         // Render Transactions
         transactions.sort((a, b) => new Date(b.date + 'T00:00:00') - new Date(a.date + 'T00:00:00'));
@@ -526,8 +373,11 @@ shopItemEl.innerHTML = `
             } else if (currentFilter === 'monthly') {
                 include = txDate.getMonth() === now.getMonth() && txDate.getFullYear() === now.getFullYear();
             }
-
-            if (include) {
+const matchesSearch = tx.description
+    .toLowerCase()
+    .includes(searchTerm);
+            
+if (include && matchesSearch) {
                 if (tx.type === 'income') totalEarnings += tx.amount;
                 else totalSpending += tx.amount;
 
@@ -551,75 +401,77 @@ shopItemEl.innerHTML = `
                 const actionsDiv = document.createElement('div');
                 actionsDiv.className = 'item-actions';
 
-                const amountSpan = document.createElement('span');
-                amountSpan.className = tx.type === 'income' ? 'surplus' : 'deficit';
-                amountSpan.style.fontWeight = 'bold';
-                const prefix = tx.type === 'income' ? '+' : '-';
-                amountSpan.textContent = `${prefix}E${tx.amount.toFixed(2)}`;
-
-                const delBtn = document.createElement('button');
-                delBtn.className='delete-btn';
-                delBtn.textContent = '✕';
-                delBtn.onclick = () => deleteTransaction(tx.id);
-
-                actionsDiv.appendChild(amountSpan);
-                actionsDiv.appendChild(delBtn);
-
-                item.appendChild(detailsDiv);
-                item.appendChild(actionsDiv);
-                logContainer.appendChild(item);
+    try {
+        const { data, error } = await supabaseClient.auth.signUp({
+            email,
+            password,
+            options: {
+                data: { display_name: name }
             }
         });
 
-        document.getElementById('total-earnings').textContent = `E${totalEarnings.toFixed(2)}`;
-        document.getElementById('total-spending').textContent = `E${totalSpending.toFixed(2)}`;
-        
-        const net = totalEarnings - totalSpending;
-        const netEl = document.getElementById('net-balance');
-        netEl.textContent = `${net < 0 ? '-' : ''}E${Math.abs(net).toFixed(2)}`;
-        netEl.className = net >= 0 ? 'surplus' : 'deficit';
+        if (error) throw error;
+
+        authMessage.textContent = data.session
+            ? 'Account created successfully!'
+            : 'Account created! Check your email to confirm.';
+
+    } catch (error) {
+        console.error('Registration error:', error);
+        authMessage.textContent = 'Registration failed: ' + error.message;
+    }
+});
+    const name = document.getElementById('register-name').value.trim();
+    const email = document.getElementById('register-email').value.trim();
+    const password = document.getElementById('register-password').value;
+
+    authMessage.textContent = 'Creating your account...';
+
+    const { data, error } = await supabaseClient.auth.signUp({
+        email,
+        password,
+        options: {
+            data: {
+                display_name: name
+            }
+        }
+    });
+
+    if (error) {
+        authMessage.textContent = error.message;
+        return;
     }
 
-    function exportData() {
-        const fullBackup = { transactions, notes };
-        const dataStr = JSON.stringify(fullBackup, null, 2);
-        const blob = new Blob([dataStr], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `ledger-and-notes-backup-${localISODate}.json`;
-        a.click();
-            URL.revokeObjectURL(url);
-}
+    authMessage.textContent = data.session
+        ? 'Account created. Please sign in.'
+        : 'Account created! Check your email to confirm your account.';
+});
 
-function importData(input) {
-    const file = input.files[0];
-    if (!file) return;
+document.getElementById('login-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
 
-    const reader = new FileReader();
-    reader.onload = (e) => {
-        try {
-            const imported = JSON.parse(e.target.result);
-            if (Array.isArray(imported)) {
-                transactions = imported.map((item, idx) => ({ ...item, id: item.id || Date.now() + idx }));
-            } else if (imported && typeof imported === 'object') {
-                transactions = (imported.transactions || []).map((item, idx) => ({ ...item, id: item.id || Date.now() + idx }));
-                notes = (imported.notes || []).map((item, idx) => ({ ...item, id: item.id || Date.now() + idx }));
-            }
-            saveAndRender();
-            alert('Backup restored successfully!');
-        } catch (err) {
-            alert('Error reading backup file.');
-        }
-        input.value = '';
-    };
-    reader.readAsText(file);
-}
+    const email = document.getElementById('login-email').value.trim();
+    const password = document.getElementById('login-password').value;
 
+    authMessage.textContent = 'Signing in...';
+
+    const { error } = await supabaseClient.auth.signInWithPassword({
+        email,
+        password
+    });
+
+    if (error) {
+        authMessage.textContent = error.message;
+        return;
+    }
+
+    authMessage.textContent =
+        'Signed in successfully! Your private dashboard is being prepared.';
+});
 updateApp();
   
 
-</script>
+</script> 
 
 </body>
 </html>
