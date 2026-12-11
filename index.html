@@ -15,7 +15,7 @@
             --note-bg: #fef9c3;
         }
         body {
-          font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             background-color: var(--bg);
             color: var(--text);
             margin: 0;
@@ -68,7 +68,7 @@
         .card h3 { margin: 0 0 10px 0; font-size: 14px; text-transform: uppercase; color: #64748b; }
         .card p { margin: 0; font-size: 24px; font-weight: bold; }
         .surplus { color: var(--success); }
-        .deficit { color: var(--danger); }
+      .deficit { color: var(--danger); }
         
         form {
             background: var(--card);
@@ -123,7 +123,7 @@
         .item-name { font-weight: 500; }
         
         .item-actions {
-          display: flex;
+            display: flex;
             align-items: center;
             gap: 8px;
         }
@@ -160,11 +160,16 @@
     </style>
 </head>
 <body>
-<div id="auth-screen" class="container">
-    <div class="container" id="app-container" style="display:none;">
-  
+<div class="container">
+  <div id="auth-container">
+<body>
+<div class="container">
+  <div id="auth-container">
     <h1>Financial Mirror</h1>
     <p class="subtitle">Understand your money. Understand your decisions.</p>
+
+    <div id="register-section">
+
 
     <div id="register-section">
         <h2>Create Account</h2>
@@ -225,8 +230,31 @@
   // Attach to window so any <script> block below can access it
   window.supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   const supabaseClient = window.supabaseClient;
+  async function updateScreen() {
+  const { data: { session } } = await window.supabaseClient.auth.getSession();
+  const authBox = document.getElementById('auth-container');
+  const appBox = document.getElementById('app-container');
+
+  if (session) {
+    // Logged in -> hide login, show ledger
+    authBox.style.display = 'none';
+    appBox.style.display = 'block';
+  } else {
+    // Not logged in -> show login, hide ledger
+    authBox.style.display = 'block';
+    appBox.style.display = 'none';
+  }
+}
+
+updateScreen();
+window.supabaseClient.auth.onAuthStateChange(() => {
+  updateScreen();
+});
+
 </script>
-<div class="container">
+      </div>
+  <div id="app-container" style="display: none;">
+
     <h1>Mom's Household Ledger 📑</h1>
     <p class="subtitle">Context-Aware Current Account Tracker & Notebook</p>
 
@@ -793,7 +821,7 @@ updateApp();
 
 </script> 
 
-</body>
+</>
 </html>
   
   
