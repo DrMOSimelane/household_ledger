@@ -649,3 +649,138 @@ actionsDiv.appendChild(delBtn);
                 logContainer.appendChild(item);
             }
         });
+document.getElementById('total-earnings').textContent = `E${totalEarnings.toFixed(2)}`;
+        document.getElementById('total-spending').textContent = `E${totalSpending.toFixed(2)}`;
+        
+        const net = totalEarnings - totalSpending;
+        const netEl = document.getElementById('net-balance');
+        netEl.textContent = `${net < 0 ? '-' : ''}E${Math.abs(net).toFixed(2)}`;
+        netEl.className = net >= 0 ? 'surplus' : 'deficit';
+    }
+
+    function exportData() {
+        const fullBackup = { transactions, notes };
+        const dataStr = JSON.stringify(fullBackup, null, 2);
+        const blob = new Blob([dataStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `ledger-and-notes-backup-${localISODate}.json`;
+        a.click();
+            URL.revokeObjectURL(url);
+}
+
+function importData(input) {
+    const file = input.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        try {
+            const imported = JSON.parse(e.target.result);
+            if (Array.isArray(imported)) {
+                transactions = imported.map((item, idx) => ({ ...item, id: item.id || Date.now() + idx }));
+            } else if (imported && typeof imported === 'object') {
+                transactions = (imported.transactions || []).map((item, idx) => ({ ...item, id: item.id || Date.now() + idx }));
+                notes = (imported.notes || []).map((item, idx) => ({ ...item, id: item.id || Date.now() + idx }));
+            }
+            saveAndRender();
+            alert('Backup restored successfully!');
+        } catch (err) {
+            alert('Error reading backup file.');
+        }
+        input.value = '';
+    };
+    reader.readAsText(file);
+}
+  // AUTHENTICATION
+const authScreen = document.getElementById('auth-screen');
+const appContainer = document.getElementById('app-container');
+const authMessage = document.getElementById('auth-message');
+
+function syncAuthScreen(session) {
+    if (!authScreen || !appContainer) return;
+    if (session) {
+        authScreen.style.display = 'none';
+        appContainer.style.display = 'block';
+        updateApp();
+    } else {
+        authScreen.style.display = 'block';
+        appContainer.style.display = 'none';
+    }
+}
+
+document.getElementById('show-login').onclick = () => {
+    document.getElementById('register-section').style.display = 'none';
+    document.getElementById('login-section').style.display = 'block';
+    authMessage.textContent = '';
+};
+
+document.getElementById('show-register').onclick = () => {
+    document.getElementById('login-section').style.display = 'none';
+    document.getElementById('register-section').style.display = 'block';
+    authMessage.textContent = '';
+};
+
+document.getElementById('register-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = document.getElementById('register-name').value.trim();
+    const email = document.getElementById('register-email').value.trim();
+    const password = document.getElementById('register-password').value;
+
+    authMessage.textContent = 'Creating your account...';
+
+    const { data, error } = await supabaseClient.auth.signUp({
+        email,
+        password,
+        options: { data: { display_name: name } }
+    });
+
+    if (error) {
+        authMessage.textContent = 'Registration failed: ' + error.message;
+        return;
+    }
+
+    if (data.session) {
+        syncAuthScreen(data.session);
+    } else {
+        authMessage.textContent = 'Account created! Check your email to confirm.';
+    }
+});
+
+document.getElementById('login-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = document.getElementById('login-email').value.trim();
+    const password = document.getElementById('login-password').value;
+
+    authMessage.textContent = 'Signing in...';
+
+    const { data, error } = await supabaseClient.auth.signInWithPassword({
+        email,
+        password
+    });
+
+    if (error) {
+        authMessage.textContent = error.message;
+        return;
+    }
+
+    authMessage.textContent = '';
+    syncAuthScreen(data.session);
+});
+
+supabaseClient.auth.getSession().then(({ data: { session } }) => {
+    syncAuthScreen(session);
+});
+
+supabaseClient.auth.onAuthStateChange((_event, session) => {
+    syncAuthScreen(session);
+});
+
+updateApp();
+  
+
+</script> 
+
+</body>
+</html>
