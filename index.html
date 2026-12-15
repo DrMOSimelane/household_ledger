@@ -68,7 +68,7 @@
         .card h3 { margin: 0 0 10px 0; font-size: 14px; text-transform: uppercase; color: #64748b; }
         .card p { margin: 0; font-size: 24px; font-weight: bold; }
         .surplus { color: var(--success); }
-      .deficit { color: var(--danger); }
+        .deficit { color: var(--danger); }
         
         form {
             background: var(--card);
@@ -160,16 +160,10 @@
     </style>
 </head>
 <body>
-<div class="container">
-  <div id="auth-container">
-<body>
-<div class="container">
-  <div id="auth-container">
+<div id="auth-screen" class="container">
+  
     <h1>Financial Mirror</h1>
     <p class="subtitle">Understand your money. Understand your decisions.</p>
-
-    <div id="register-section">
-
 
     <div id="register-section">
         <h2>Create Account</h2>
@@ -230,36 +224,12 @@
   // Attach to window so any <script> block below can access it
   window.supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   const supabaseClient = window.supabaseClient;
-  async function updateScreen() {
-  const { data: { session } } = await window.supabaseClient.auth.getSession();
-  const authBox = document.getElementById('auth-container');
-  const appBox = document.getElementById('app-container');
-
-  if (session) {
-    // Logged in -> hide login, show ledger
-    authBox.style.display = 'none';
-    appBox.style.display = 'block';
-  } else {
-    // Not logged in -> show login, hide ledger
-    authBox.style.display = 'block';
-    appBox.style.display = 'none';
-  }
-}
-
-updateScreen();
-window.supabaseClient.auth.onAuthStateChange(() => {
-  updateScreen();
-});
-
 </script>
-      </div>
-  <div id="app-container" style="display: none;">
 
-    <div id="app-container" style="display: none;">
+<div class="container">
+  <div class="container" id="app-container" style="display:none;">
     <h1>Mom's Household Ledger 📑</h1>
     <p class="subtitle">Context-Aware Current Account Tracker & Notebook</p>
-    <!-- ... keep all of your existing ledger, notebook, and backup HTML here ... -->
-</div> <!-- closes #app-container -->
 
     <!-- Main Section Tabs -->
     <div class="filter-bar" style="margin-bottom: 25px; grid-template-columns: 1fr 1fr;">
@@ -324,7 +294,7 @@ window.supabaseClient.auth.onAuthStateChange(() => {
                 </select>
             </div>
             <button type="submit" class="btn btn-primary">Log Transaction</button>
-            </form>
+        </form>
 <div class="form-group">
     <label for="transaction-search">🔍 Search Transaction History</label>
     <input
@@ -392,33 +362,7 @@ supabaseClient.auth.getSession().then(({ data, error }) => {
     }
 });
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-const SUPABASE_URL = 'https://kwznkfsxfehalefzgbxt.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_Cu6mwwaOfGixo51CzrCntw_qKruiou0';
-
-window.supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-async function syncAuthScreen() {
-    const authBox = document.getElementById('auth-container');
-    const appBox = document.getElementById('app-container');
-    const { data: { session } } = await window.supabaseClient.auth.getSession();
-
-    if (session) {
-        if (authBox) authBox.style.display = 'none';
-        if (appBox) appBox.style.display = 'block';
-    } else {
-        if (authBox) authBox.style.display = 'block';
-        if (appBox) appBox.style.display = 'none';
-    }
-}
-
-syncAuthScreen();
-window.supabaseClient.auth.onAuthStateChange(() => {
-    syncAuthScreen();
-});
-</script>
-
+  
 <script>
   
     let transactions = JSON.parse(localStorage.getItem('household_ledger_v2')) || [];
@@ -489,7 +433,8 @@ let editingTransactionId = null;
             saveAndRender();
         }
     }
-function deleteNote(id) {
+
+    function deleteNote(id) {
         if (confirm('Delete this note?')) {
             notes = notes.filter(note => note.id !== id);
             saveAndRender();
@@ -597,7 +542,7 @@ function editTransaction(id) {
             dateSpan.textContent = `📅 ${noteDate.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}`;
 
             detailsDiv.appendChild(textSpan);
-            detailsDiv.appendChild(dateSpan);
+detailsDiv.appendChild(dateSpan);
 
             const actionsDiv = document.createElement('div');
             actionsDiv.className = 'item-actions';
@@ -613,7 +558,7 @@ buyBtn.onclick = () => buyNoteItem(note.id);
             editBtn.onclick = () => editNote(note.id);
 
             const delBtn = document.createElement('button');
-  delBtn.className = 'delete-btn';
+            delBtn.className = 'delete-btn';
             delBtn.textContent = '✕';
             delBtn.onclick = () => deleteNote(note.id);
 
@@ -704,171 +649,3 @@ actionsDiv.appendChild(delBtn);
                 logContainer.appendChild(item);
             }
         });
-
-        document.getElementById('total-earnings').textContent = `E${totalEarnings.toFixed(2)}`;
-        document.getElementById('total-spending').textContent = `E${totalSpending.toFixed(2)}`;
-        
-        const net = totalEarnings - totalSpending;
-        const netEl = document.getElementById('net-balance');
-        netEl.textContent = `${net < 0 ? '-' : ''}E${Math.abs(net).toFixed(2)}`;
-        netEl.className = net >= 0 ? 'surplus' : 'deficit';
-    }
-
-    function exportData() {
-        const fullBackup = { transactions, notes };
-        const dataStr = JSON.stringify(fullBackup, null, 2);
-        const blob = new Blob([dataStr], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `ledger-and-notes-backup-${localISODate}.json`;
-        a.click();
-            URL.revokeObjectURL(url);
-}
-
-function importData(input) {
-    const file = input.files[0];
-    if (!file) return;
-
-    const reader = new FileReader();
-    reader.onload = (e) => {
-        try {
-            const imported = JSON.parse(e.target.result);
-            if (Array.isArray(imported)) {
-                transactions = imported.map((item, idx) => ({ ...item, id: item.id || Date.now() + idx }));
-            } else if (imported && typeof imported === 'object') {
-                transactions = (imported.transactions || []).map((item, idx) => ({ ...item, id: item.id || Date.now() + idx }));
-                notes = (imported.notes || []).map((item, idx) => ({ ...item, id: item.id || Date.now() + idx }));
-            }
-            saveAndRender();
-            alert('Backup restored successfully!');
-        } catch (err) {
-            alert('Error reading backup file.');
-        }
-        input.value = '';
-    };
-    reader.readAsText(file);
-}
-// AUTHENTICATION
-
-const authScreen = document.getElementById('auth-screen');
-const appContainer = document.getElementById('app-container');
-const authMessage = document.getElementById('auth-message');
-
-document.getElementById('show-login').onclick = () => {
-    document.getElementById('register-section').style.display = 'none';
-    document.getElementById('login-section').style.display = 'block';
-    authMessage.textContent = '';
-};
-
-document.getElementById('show-register').onclick = () => {
-    document.getElementById('login-section').style.display = 'none';
-    document.getElementById('register-section').style.display = 'block';
-    authMessage.textContent = '';
-};
-
-document.getElementById('register-form').addEventListener('submit', async (e) => {
-    e.preventDefault();
-document.getElementById('register-form').addEventListener('submit', async (e) => {
-    e.preventDefault();
-
-    const name = document.getElementById('register-name').value.trim();
-    const email = document.getElementById('register-email').value.trim();
-    const password = document.getElementById('register-password').value;
-
-    authMessage.textContent = 'Creating your account...';
-
-    try {
-        const { data, error } = await supabaseClient.auth.signUp({
-            email,
-            password,
-            options: {
-                data: { display_name: name }
-            }
-        });
-
-        if (error) throw error;
-
-        authMessage.textContent = data.session
-            ? 'Account created successfully!'
-            : 'Account created! Check your email to confirm.';
-
-    } catch (error) {
-        console.error('Registration error:', error);
-        authMessage.textContent = 'Registration failed: ' + error.message;
-    }
-});
-    const name = document.getElementById('register-name').value.trim();
-    const email = document.getElementById('register-email').value.trim();
-    const password = document.getElementById('register-password').value;
-
-    authMessage.textContent = 'Creating your account...';
-
-    const { data, error } = await supabaseClient.auth.signUp({
-        email,
-        password,
-        options: {
-            data: {
-                display_name: name
-            }
-        }
-    });
-
-    if (error) {
-        authMessage.textContent = error.message;
-        return;
-    }
-
-    authMessage.textContent = data.session
-        ? 'Account created. Please sign in.'
-        : 'Account created! Check your email to confirm your account.';
-});
-
-document.getElementById('login-form').addEventListener('submit', async (e) => {
-    e.preventDefault();
-document.getElementById('login-form').addEventListener('submit', async (e) => {
-    e.preventDefault();
-
-    const email = document.getElementById('login-email').value.trim();
-    const password = document.getElementById('login-password').value;
-
-    authMessage.textContent = 'Signing in...';
-
-    try {
-        const { data, error } = await supabaseClient.auth.signInWithPassword({
-            email,
-            password
-        });
-
-        if (error) {
-            authMessage.textContent = error.message;
-            return;
-        }
-
-        // Hide authentication screen
-        authScreen.style.display = 'none';
-
-        // Reveal dashboard
-        appContainer.classList.remove('auth-hidden');
-        appContainer.style.display = 'block';
-
-        authMessage.textContent = '';
-
-        // Refresh dashboard
-        updateApp();
-
-    } catch (error) {
-        console.error('Login error:', error);
-        authMessage.textContent = 'Login failed: ' + error.message;
-    }
-});
-    
-updateApp();
-  
-
-</script> 
-
-</>
-</html>
-  
-  
