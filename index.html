@@ -158,7 +158,6 @@
         }
         .note-text { white-space: pre-wrap; word-break: break-word; font-size: 14px; font-weight: 500; }
     </style>
-  
 </head>
 <body>
 <div id="auth-screen" class="container">
@@ -215,22 +214,20 @@
         </p>
     </div>
 
-        <p id="auth-message"></p>
-  </div>
+    <p id="auth-message"></p>
+</div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const SUPABASE_URL = "https://kwznkfsxfehalefzgbxt.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_Cu6mwwaOfGixo51CzrCntw_qKruiou0";
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  // Attach to window so any <script> block below can access it
+  window.supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const supabaseClient = window.supabaseClient;
+</script>
 
-
-  <script>
-    const SUPABASE_URL = "https://kwznkfsxfehalefzgbxt.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_Cu6mwwaOfGixo51CzrCntw_qKruiou0";
-
-    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-    window.supabaseClient = supabaseClient;
-  </scrip>
-
+<div class="container">
   <div class="container" id="app-container" style="display:none;">
-
     <h1>Mom's Household Ledger 📑</h1>
     <p class="subtitle">Context-Aware Current Account Tracker & Notebook</p>
 
@@ -346,11 +343,30 @@
     </div>
 
 </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+let supabaseClient = null;
+if (window.supabase) {
+    supabaseClient = window.supabase.createClient(
+        'kwznkfsxfehalefzgbxt',
+        'sb_publishable_Cu6mwwaOfGixo51CzrCntw_qKruiou0'
+    );
+    console.log("Supabase client initialised!");
+}
+supabaseClient.auth.getSession().then(({ data, error }) => {
+    if (error) {
+        console.error("Supabase error:", error.message);
+    } else {
+        console.log("Supabase connection successful!");
+        console.log("Current session:", data.session);
+    }
+});
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   
 <script>
+  
     let transactions = JSON.parse(localStorage.getItem('household_ledger_v2')) || [];
-  let notes = JSON.parse(localStorage.getItem('household_notes_v2')) || [];
-
+    let notes = JSON.parse(localStorage.getItem('household_notes_v2')) || [];
     let currentFilter = 'all';
   let searchTerm = '';
 let editingTransactionId = null;
@@ -526,7 +542,7 @@ function editTransaction(id) {
             dateSpan.textContent = `📅 ${noteDate.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}`;
 
             detailsDiv.appendChild(textSpan);
-detailsDiv.appendChild(dateSpan);
+          detailsDiv.appendChild(dateSpan);
 
             const actionsDiv = document.createElement('div');
             actionsDiv.className = 'item-actions';
@@ -619,8 +635,7 @@ editBtn.textContent = '✏️ Edit';
 editBtn.onclick = () => editTransaction(tx.id);
 
 const delBtn = document.createElement('button');
-delBtn.type = 'button';
-delBtn.className = 'delete-btn';
+delBtn.delBtn.className = 'delete-btn';
 delBtn.textContent = '✕';
 delBtn.onclick = () => deleteTransaction(tx.id);
 
@@ -633,7 +648,8 @@ actionsDiv.appendChild(delBtn);
                 logContainer.appendChild(item);
             }
         });
-document.getElementById('total-earnings').textContent = `E${totalEarnings.toFixed(2)}`;
+
+        document.getElementById('total-earnings').textContent = `E${totalEarnings.toFixed(2)}`;
         document.getElementById('total-spending').textContent = `E${totalSpending.toFixed(2)}`;
         
         const net = totalEarnings - totalSpending;
@@ -704,8 +720,7 @@ document.getElementById('show-register').onclick = () => {
     document.getElementById('login-section').style.display = 'none';
     document.getElementById('register-section').style.display = 'block';
     authMessage.textContent = '';
-};
-
+};type = 'button';
 document.getElementById('register-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const name = document.getElementById('register-name').value.trim();
@@ -761,7 +776,7 @@ supabaseClient.auth.onAuthStateChange((_event, session) => {
     syncAuthScreen(session);
 });
 
-
+updateApp();
   
 
 </script> 
