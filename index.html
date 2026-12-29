@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+      <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -71,7 +71,7 @@
         .deficit { color: var(--danger); }
         
         form {
-            background: var(--card);
+          background: var(--card);
             padding: 20px;
             border-radius: 12px;
             box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
@@ -136,8 +136,8 @@
             font-size: 12px;
             font-weight: bold;
             cursor: pointer;
-        }
-        .edit-btn {
+          }
+  .edit-btn {
             background: #e0f2fe;
             color: #0284c7;
             border: none;
@@ -213,7 +213,6 @@
             <button type="button" id="show-register">Create Account</button>
         </p>
     </div>
-
     <p id="auth-message"></p>
 </div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -309,8 +308,7 @@
             <div id="log-container"></div>
         </div>
     </div>
-
-    <!-- NOTEBOOK VIEW (Hidden by default) -->
+<!-- NOTEBOOK VIEW (Hidden by default) -->
     <div id="notebook-view" style="display: none;">
         <!-- Notebook Form -->
         <form id="note-form">
@@ -361,7 +359,7 @@ supabaseClient.auth.getSession().then(({ data, error }) => {
         console.log("Current session:", data.session);
     }
 });
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   
 <script>
   
@@ -397,8 +395,7 @@ let editingTransactionId = null;
             document.getElementById('notebook-view').style.display = 'block';
         }
     }
-
-    form.addEventListener('submit', (e) => {
+  form.addEventListener('submit', (e) => {
         e.preventDefault();
         const newTx = {
             id: Date.now(),
@@ -451,7 +448,7 @@ function buyNoteItem(id) {
     if (isNaN(amount) || amount <= 0) {
         alert("Please enter a valid amount.");
         return;
-    }
+      }
 
     const newTx = {
         id: Date.now(),
@@ -542,7 +539,7 @@ function editTransaction(id) {
             dateSpan.textContent = `📅 ${noteDate.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}`;
 
             detailsDiv.appendChild(textSpan);
-          detailsDiv.appendChild(dateSpan);
+            detailsDiv.appendChild(dateSpan);
 
             const actionsDiv = document.createElement('div');
             actionsDiv.className = 'item-actions';
@@ -557,7 +554,7 @@ buyBtn.onclick = () => buyNoteItem(note.id);
             editBtn.textContent = '✏️ Edit';
             editBtn.onclick = () => editNote(note.id);
 
-            const delBtn = document.createElement('button');
+      const delBtn = document.createElement('button');
             delBtn.className = 'delete-btn';
             delBtn.textContent = '✕';
             delBtn.onclick = () => deleteNote(note.id);
@@ -635,7 +632,8 @@ editBtn.textContent = '✏️ Edit';
 editBtn.onclick = () => editTransaction(tx.id);
 
 const delBtn = document.createElement('button');
-delBtn.delBtn.className = 'delete-btn';
+delBtn.type = 'button';
+delBtn.className = 'delete-btn';
 delBtn.textContent = '✕';
 delBtn.onclick = () => deleteTransaction(tx.id);
 
@@ -658,7 +656,7 @@ actionsDiv.appendChild(delBtn);
         netEl.className = net >= 0 ? 'surplus' : 'deficit';
     }
 
-    function exportData() {
+  function exportData() {
         const fullBackup = { transactions, notes };
         const dataStr = JSON.stringify(fullBackup, null, 2);
         const blob = new Blob([dataStr], { type: 'application/json' });
@@ -720,7 +718,8 @@ document.getElementById('show-register').onclick = () => {
     document.getElementById('login-section').style.display = 'none';
     document.getElementById('register-section').style.display = 'block';
     authMessage.textContent = '';
-};type = 'button';
+};
+
 document.getElementById('register-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const name = document.getElementById('register-name').value.trim();
@@ -759,7 +758,7 @@ document.getElementById('login-form').addEventListener('submit', async (e) => {
         password
     });
 
-    if (error) {
+  if (error) {
         authMessage.textContent = error.message;
         return;
     }
