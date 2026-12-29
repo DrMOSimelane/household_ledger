@@ -395,21 +395,38 @@ let editingTransactionId = null;
             document.getElementById('notebook-view').style.display = 'block';
         }
     }
-  form.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const newTx = {
-            id: Date.now(),
-            description: document.getElementById('description').value.trim(),
-            type: document.getElementById('type').value,
-            frequency: document.getElementById('frequency').value,
-            amount: parseFloat(document.getElementById('amount').value),
-            date: document.getElementById('custom-date').value
-        };
-        transactions.push(newTx);
-        saveAndRender();
-        form.reset();
-        document.getElementById('custom-date').value = localISODate;
-    });
+  form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const newTx = {
+    id: Date.now(),
+    description: document.getElementById('description').value.trim(),
+    type: document.getElementById('type').value,
+    frequency: document.getElementById('frequency').value,
+    amount: parseFloat(document.getElementById('amount').value),
+    date: document.getElementById('custom-date').value
+  };
+  transactions.push(newTx);
+
+  // Save directly to Supabase transactions table
+  const { data: { user } } = await supabaseClient.auth.getUser();
+  if (user) {
+    const { error } = await supabaseClient.from('transactions').insert([{
+      user_id: user.id,
+      description: newTx.description,
+      type: newTx.type,
+      frequency: newTx.frequency,
+      amount: newTx.amount,
+      date: newTx.date
+    }]);
+    if (error) {
+      console.error('Supabase insert error:', error.message);
+    }
+  }
+
+  saveAndRender();
+  form.reset();
+  document.getElementById('custom-date').value = localISODate;
+});
 
     noteForm.addEventListener('submit', (e) => {
         e.preventDefault();
@@ -437,33 +454,46 @@ let editingTransactionId = null;
             saveAndRender();
         }
     }
-function buyNoteItem(id) {
-    const note = notes.find(n => n.id === id);
-    if (!note) return;
+async function buyNoteItem(id) {
+  const note = notes.find(n => n.id === id);
+  if (!note) return;
 
-    const costInput = prompt(`Enter amount spent for "${note.content}":`, "0.00");
-    if (costInput === null) return;
-    const amount = parseFloat(costInput);
+  const costInput = prompt(`Enter amount spent for "${note.content}":`, "");
+  if (costInput === null) return;
+  const amount = parseFloat(costInput);
 
-    if (isNaN(amount) || amount <= 0) {
-        alert("Please enter a valid amount.");
-        return;
-      }
+  if (isNaN(amount) || amount <= 0) {
+    alert("Please enter a valid amount.");
+    return;
+  }
 
-    const newTx = {
-        id: Date.now(),
-        description: note.content,
-        type: 'expense',
-        frequency: 'one-time',
-        amount: amount,
-        date: localISODate
-    };
+  const newTx = {
+    id: Date.now(),
+    description: note.content,
+    type: 'expense',
+    frequency: 'one-time',
+    amount: amount,
+    date: localISODate
+  };
 
-    transactions.push(newTx);
-    notes = notes.filter(n => n.id !== id);
-    saveAndRender();
+  transactions.push(newTx);
+
+  // Also save to Supabase!
+  const { data: { user } } = await supabaseClient.auth.getUser();
+  if (user) {
+    await supabaseClient.from('transactions').insert([{
+      user_id: user.id,
+      description: newTx.description,
+      type: newTx.type,
+      amount: newTx.amount,
+      frequency: newTx.frequency,
+      date: newTx.date
+    }]);
+  }
+
+  notes = notes.filter(n => n.id !== id);
+  saveAndRender();
 }
-
     function editNote(id) { 
         const note = notes.find(n => n.id === id);
         if (!note) return;
